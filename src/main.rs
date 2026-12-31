@@ -592,15 +592,29 @@ fn dispatch(name: &str, args: &Value) -> Value {
                 "tools/call",
                 json!({ "name": tool, "arguments": forward_args }),
             ) {
-                Ok(res) => json!({
-                    "ok": true,
-                    "executed_on": host,
-                    "upstream": res
-                }),
+                Ok(res) => format_upstream_call_result(&host, res),
                 Err((code, msg)) => wrap_err(code, msg),
             }
         }
         _ => wrap_err("UNKNOWN_TOOL", format!("unknown tool: {name}")),
+    }
+}
+
+fn format_upstream_call_result(host: &str, res: Value) -> Value {
+    let upstream_is_err = res.get("isError").and_then(Value::as_bool).unwrap_or(false);
+    if upstream_is_err {
+        json!({
+            "ok": false,
+            "error_code": "UPSTREAM_TOOL_ERROR",
+            "executed_on": host,
+            "upstream": res
+        })
+    } else {
+        json!({
+            "ok": true,
+            "executed_on": host,
+            "upstream": res
+        })
     }
 }
 
@@ -837,5 +851,23 @@ mod tests {
         assert!(status["running"].is_null());
 
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn upstream_is_error_propagates_to_outer_failure() {
+        let ok_res = format_upstream_call_result(
+            "TEST-HOST",
+            json!({ "content": [{ "type": "text", "text": "ok" }], "isError": false }),
+        );
+        assert_eq!(ok_res["ok"], true);
+        assert!(ok_res.get("error_code").is_none());
+
+        let err_res = format_upstream_call_result(
+            "TEST-HOST",
+            json!({ "content": [{ "type": "text", "text": "denied" }], "isError": true }),
+        );
+        assert_eq!(err_res["ok"], false);
+        assert_eq!(err_res["error_code"], "UPSTREAM_TOOL_ERROR");
+        assert_eq!(err_res["upstream"]["isError"], true);
     }
 }

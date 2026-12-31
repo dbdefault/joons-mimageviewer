@@ -6,5 +6,4 @@ license = "MIT"
 description = "Lightweight JOONS 3.0 stdio MCP adapter wrapping mImageViewer CLI and mimageviewer-mcp"
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
 serde_json = "1"
