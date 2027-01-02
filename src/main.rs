@@ -28,12 +28,13 @@ const DEFAULT_MCP_EXE_NAME: &str = "mimageviewer-mcp.exe";
 #[cfg(not(windows))]
 const DEFAULT_MCP_EXE_NAME: &str = "mimageviewer-mcp";
 
-// Verified against mImageViewer src/folder_tree.rs (SUPPORTED_EXTENSIONS, 35 total)
+// Verified against mImageViewer v6.11.0 src/folder_tree.rs (SUPPORTED_EXTENSIONS, 40 total)
 // and src/raw_format.rs (RAW_EXTENSIONS, 23 total).
 const IMAGE_EXTENSIONS: &[&str] = &[
     "jpg", "jpeg", "png", "webp", "bmp", "gif", "heic", "heif", "avif", "jxl", "tiff", "tif",
     "dng", "cr2", "cr3", "nef", "nrw", "arw", "srf", "sr2", "raf", "orf", "rw2", "pef", "ptx",
-    "rwl", "iiq", "crw", "srw", "3fr", "erf", "kdc", "dcr", "mrw", "mos",
+    "rwl", "iiq", "crw", "srw", "3fr", "erf", "kdc", "dcr", "mrw", "mos", "psd", "psb", "clip",
+    "kra", "ora",
 ];
 
 const RAW_EXTENSIONS: &[&str] = &[
@@ -735,14 +736,14 @@ mod tests {
     fn viewer_extensions_returns_verified_lists() {
         let res = dispatch("viewer.extensions", &json!({}));
         assert_eq!(res["ok"], true);
-        assert_eq!(res["image_count"], 35);
+        assert_eq!(res["image_count"], 40);
         assert_eq!(res["raw_count"], 23);
         assert_eq!(res["video_count"], 7);
 
         let images = res["image_extensions"].as_array().unwrap();
         let raw = res["raw_extensions"].as_array().unwrap();
         let videos = res["video_extensions"].as_array().unwrap();
-        assert_eq!(images.len(), 35);
+        assert_eq!(images.len(), 40);
         assert_eq!(raw.len(), 23);
         assert_eq!(videos.len(), 7);
         assert!(images.iter().any(|v| v == "jpg"));
